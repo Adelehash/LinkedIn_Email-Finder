@@ -1,6 +1,5 @@
 import streamlit as st
 import requests
-import pandas as pd
 
 st.set_page_config(page_title="LinkedIn → Email Finder", layout="centered")
 
@@ -9,7 +8,7 @@ st.title("📧 LinkedIn URL → Email Finder")
 API_KEY = st.secrets["CONTACTOUT_API_KEY"]
 
 # -------- FUNCTION --------
-def get_email(linkedin_url):
+def get_contact(linkedin_url):
     url = "https://api.contactout.com/v1/linkedin/enrich"
 
     headers = {
@@ -28,17 +27,22 @@ def get_email(linkedin_url):
 
         profile = data.get("profile", {})
 
-        # 🔥 ONLY EMAILS
+        # ✅ Extract name
+        full_name = profile.get("full_name", "")
+        first_name = full_name.split(" ")[0] if full_name else ""
+
+        # ✅ Extract emails
         emails = profile.get("email", [])
         work_emails = profile.get("work_email", [])
         personal_emails = profile.get("personal_email", [])
 
+        # Combine all emails (remove duplicates)
         all_emails = list(set(emails + work_emails + personal_emails))
 
-        return all_emails
+        return first_name, all_emails
 
     except:
-        return []
+        return "", []
 
 # -------- INPUT --------
 linkedin_url = st.text_input("Enter LinkedIn Profile URL")
@@ -52,12 +56,17 @@ if st.button("Find Email", type="primary"):
     else:
         with st.spinner("Fetching emails..."):
 
-            emails = get_email(linkedin_url)
+            first_name, emails = get_contact(linkedin_url)
 
             if emails:
                 st.success("Emails Found 🎉")
 
-                for email in emails[:10]:   # max 10 emails
+                # Show name
+                if first_name:
+                    st.markdown(f"### 👤 {first_name}")
+
+                # Show emails
+                for email in emails:
                     st.code(email, language=None)
 
                 st.info("Click the email box to copy")
