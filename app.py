@@ -57,7 +57,7 @@ if st.button("Find Email", type="primary"):
             if emails:
                 st.success("Emails Found 🎉")
 
-                for email in emails[:2]:   # max 2 emails
+                for email in emails[:10]:   # max 10 emails
                     st.code(email, language=None)
 
                 st.info("Click the email box to copy")
